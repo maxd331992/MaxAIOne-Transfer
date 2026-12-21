@@ -763,169 +763,11 @@
     <div class="flex" id="nav"></div>
   </header>
   <main>
-    <section class="panel guest">
-      <div class="drop">
-        <span class="tag">MaxAI One</span>
-        <svg class="folder" viewBox="0 0 300 222" aria-hidden="true">
-          <defs>
-            <linearGradient id="back" x2="0.3" y2="1">
-              <stop stop-color="#80d5ff" />
-              <stop offset=".45" stop-color="#318fff" />
-              <stop offset="1" stop-color="#0051d7" />
-            </linearGradient>
-            <linearGradient id="front" x1=".4" y1="0" x2=".52" y2="1">
-              <stop stop-color="#bcecff" stop-opacity=".88" />
-              <stop offset=".3" stop-color="#70c5ff" stop-opacity=".85" />
-              <stop offset=".82" stop-color="#2e8bff" stop-opacity=".96" />
-              <stop offset="1" stop-color="#1572fb" />
-            </linearGradient>
-            <linearGradient id="shine" x1="0" y1=".45" x2="1" y2=".6">
-              <stop stop-color="#fff" stop-opacity=".58" />
-              <stop offset=".07" stop-color="#fff" stop-opacity=".08" />
-              <stop offset=".78" stop-color="#fff" stop-opacity="0" />
-              <stop offset="1" stop-color="#cdfaff" stop-opacity=".44" />
-            </linearGradient>
-            <linearGradient id="sun" x2="0" y2="1">
-              <stop stop-color="#62b1fb" />
-              <stop offset=".65" stop-color="#ffdab0" />
-              <stop offset="1" stop-color="#fb8660" />
-            </linearGradient>
-            <filter id="blur" x="-40%" width="180%" y="-100%" height="300%">
-              <feGaussianBlur stdDeviation="9" />
-            </filter>
-            <filter id="shade" x="-40%" width="180%" y="-40%" height="200%">
-              <feDropShadow
-                dx="0"
-                dy="5"
-                stdDeviation="5"
-                flood-color="#123d98"
-                flood-opacity=".25"
-              />
-            </filter>
-            <path
-              id="cover"
-              d="M37 100Q35 84 51 84H124C137 84 137 97 154 97H250Q267 97 264 113L254 182Q252 199 233 199H67Q49 199 47 183Z"
-            />
-          </defs>
-          <ellipse
-            cx="151"
-            cy="197"
-            rx="99"
-            ry="10"
-            fill="#2884ff"
-            opacity=".38"
-            filter="url(#blur)"
-          />
-          <path
-            d="M44 179V67Q44 51 59 51H110C122 51 122 63 135 63H241Q256 63 256 78V183Q256 199 237 199H61Q44 199 44 179"
-            fill="url(#back)"
-            stroke="#4198ef"
-            stroke-width="2"
-          />
-          <g filter="url(#shade)">
-            <g transform="rotate(-14 122 110)">
-              <rect
-                x="75"
-                y="28"
-                width="104"
-                height="126"
-                rx="8"
-                fill="white"
-              />
-              <rect
-                x="82"
-                y="35"
-                width="90"
-                height="84"
-                rx="4"
-                fill="url(#sun)"
-              />
-              <circle cx="105" cy="62" r="10" fill="#fff5cd" />
-              <path
-                fill="#6993bb"
-                d="M82 95L117 68 135 83 156 57 172 76V118H82Z"
-              />
-              <path fill="#195890" d="M82 82L106 99 149 74 172 90V119H82Z" />
-            </g>
-            <g transform="rotate(13 199 113)">
-              <rect
-                x="155"
-                y="39"
-                width="85"
-                height="121"
-                rx="9"
-                fill="#183f76"
-              />
-              <rect
-                x="164"
-                y="48"
-                width="67"
-                height="46"
-                rx="3"
-                fill="#3974ad"
-              />
-              <path
-                d="M161 45V146M234 45V146"
-                fill="none"
-                stroke="#daeaff"
-                stroke-width="4"
-                stroke-dasharray="5 6"
-              />
-              <path d="M192 61L207 70 192 79Z" fill="white" />
-            </g>
-            <g transform="rotate(4 170 100)">
-              <rect x="128" y="17" width="79" height="125" rx="8" fill="#fff" />
-              <path
-                stroke="#d4e4f9"
-                stroke-width="5"
-                stroke-linecap="round"
-                d="M141 51H193M141 62H193M141 73H174"
-              />
-              <path
-                stroke="#84baff"
-                stroke-width="6"
-                stroke-linecap="round"
-                d="M141 36H166"
-              />
-            </g>
-          </g>
-          <use
-            href="#cover"
-            fill="url(#front)"
-            stroke="#338cff"
-            stroke-width="2"
-          />
-          <use
-            href="#cover"
-            fill="url(#shine)"
-            stroke="#efffff"
-            stroke-width="1.5"
-            transform="translate(1.5 1.4) scale(.99 .983)"
-          />
-          <path
-            d="M52 89H121C134 89 135 101 152 101H248"
-            stroke="#fff"
-            stroke-opacity=".7"
-            stroke-width="2"
-            fill="none"
-            stroke-linecap="round"
-          />
-          <path
-            d="M150 168V123M131 142L150 123 169 142"
-            fill="none"
-            stroke="white"
-            stroke-width="10"
-            stroke-linejoin="round"
-            stroke-linecap="round"
-            filter="url(#shade)"
-          />
-        </svg>
-        <h1>上传项目素材</h1>
-        <p>照片、视频、设计文件，均以原画质传输</p>
-        <button disabled class="primary big">＋ 选择文件</button
-        ><small class="limit">请开启 JavaScript 后重新加载</small>
-      </div>
-    </section>
+    <div class="panel" style="text-align: center" role="status">
+      <strong>MaxAI One · Transfer</strong>
+      <noscript><p>请开启 JavaScript 后重新加载</p></noscript>
+      <div id="boot"></div>
+    </div>
   </main>
   <footer>
     <span>© MaxAI One</span><span id="mode"></span
@@ -1055,6 +897,8 @@
   ></template>
   <script>
     const demo = false;
+    document.querySelector("#boot").textContent =
+      location.pathname === "/admin" ? "正在加载管理后台…" : "正在打开项目…";
     const $ = (s) => document.querySelector(s),
       main = $("main"),
       dlg = $("dialog"),
@@ -1222,6 +1066,29 @@
           ? btn("logout", "退出登录")
           : "";
     }
+    // Each new batch shares a 40-bit display reference. The remaining 120 bits
+    // are independent random values. The reference never grants access.
+    const receiptCode = (id) => "MX-" + id.slice(0, 10).toUpperCase();
+    function receiptText() {
+      const codes = [
+        ...new Set(
+          queue.filter((x) => x.done && x.id).map((x) => receiptCode(x.id)),
+        ),
+      ];
+      const count = queue.filter((x) => x.done).length;
+      return [r.name, "已收到 " + count + " 个文件", ...codes].join(" · ");
+    }
+    async function openRoom() {
+      const path = base() + (admin ? "" : "?guest=1");
+      try {
+        return await api(path);
+      } catch (e) {
+        if (admin || !(e instanceof TypeError || [502, 504].includes(e.code)))
+          throw e;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        return api(path);
+      }
+    }
     function clean() {
       queue.forEach((x) => URL.revokeObjectURL(x.url));
       queue = [];
@@ -1265,7 +1132,7 @@
           throw Error("请使用 MaxAI One 发给你的完整专属链接。");
         const data = demo
           ? samples.find((x) => x.token === token)
-          : await api(base() + (admin ? "" : "?guest=1"));
+          : await openRoom();
         if (version !== epoch) return;
         r = data;
         if (!admin && !valid(r))
@@ -1378,7 +1245,7 @@
        let url = demo ? f.url : base() + "/" + f.id + "/file",
          preview = /\.(png|jpe?g|webp|gif|webm|mp4)$/i.test(f.name);
        return `<div class="row file"><span class="thumb">${f.done && /\.(png|jpe?g|webp|gif)$/i.test(f.name) ? '<img alt="" loading="lazy" src="' + url + '#THUMB">' : ic("file")}</span>
- <div><b class="ellipsis" title="${esc(f.name)}">${esc(f.name)}</b><small>${size(f.size)} · ${f.done ? date(f.created) : "等待续传"}</small>${f.note ? "<p>" + esc(f.note) + "</p>" : ""}</div>
+ <div><b class="ellipsis" title="${esc(f.name)}">${esc(f.name)}</b><small>${size(f.size)} · ${f.done ? date(f.created) : "等待续传"}</small>${admin && !out && f.done ? '<small style="color:#175bc4;font-weight:600">回执 ' + receiptCode(f.id) + "</small>" : ""}${f.note ? "<p>" + esc(f.note) + "</p>" : ""}</div>
  ${f.done ? (preview ? icon("preview", "预览", "eye", f.id) : "") + '<a aria-label="下载" title="下载" href="' + url + '" download="' + esc(f.name) + '">' + ic("down") + "</a>" : ""}
  ${admin ? icon("delete", "删除", "trash", f.id) : ""}</div>`.replace(
          "#THUMB",
@@ -1403,6 +1270,7 @@
       $("#queue").innerHTML = !queue.length
         ? ""
         : `<div class="panel block"><div class="row"><h3>${finished ? (admin ? "成品已交付" : "素材已提交") : "上传列表"} · ${done}/${queue.length}</h3>${!busy && !finished ? btn("pick", "继续添加", "plus") : ""}</div>
+ ${finished && !admin && !demo ? '<div role="status" style="margin:14px 0;padding:14px;border-radius:14px;background:#edf5ff"><b>上传回执</b><p class="wrap" style="margin:6px 0;color:#214b88">' + esc(receiptText()) + "</p>" + btn("receipt", "复制回执", "link", "secondary") + "</div>" : ""}
  <div class="summary"><div class="row"><small>${size(sent)} / ${size(total)}</small><strong>${finished ? 100 : Math.min(99, Math.floor((100 * sent) / total))}%</strong></div><progress value="${sent}" max="${total}" aria-label="总上传进度"></progress><small>${finished ? "本批次已完成" : busy ? "请保持页面打开" : "可点击图片缩略图放大检查"}</small></div>
  <div class="queuefiles">${queue
    .map(
@@ -1414,7 +1282,7 @@
    )
    .join("")}</div>
  ${note ? '<p class="wrap">' + esc(note) + "</p>" : ""}
- ${finished ? "<p>" + (demo ? "本地演示完成。切换视图可查看结果，刷新即清空。" : admin ? "成品已在客户链接中开放下载。" : "MaxAI One 已收到文件，你可以关闭此页面。") + "</p>" : ""}
+ ${finished ? "<p>" + (demo ? "本地演示完成。切换视图可查看结果，刷新即清空。" : admin ? "成品已在客户链接中开放下载。" : "需要跟进时，请把回执发给 MaxAI One。") + "</p>" : ""}
  <div class="line">${finished ? btn("finish", "完成", "check", "secondary") : busy ? btn("pause", "暂停上传", "pause", "secondary") : btn("send", queue.some((q) => q.pos || q.error) ? "继续上传" : admin ? "确认交付" : "开始上传", "upload", "primary")}</div></div>`;
     }
     function add(files) {
@@ -1494,6 +1362,9 @@
         !confirm("成品上传完成后，持有有效链接的人即可下载。确认交付？")
       )
         return;
+      let batch =
+        queue.find((x) => x.id)?.id.slice(0, 10) || random().slice(0, 10);
+      const newId = () => (admin ? random() : batch + random().slice(10));
       busy = true;
       stop = false;
       drawQueue();
@@ -1544,7 +1415,14 @@
               try {
                 x.id = x.id || localStorage.getItem(key);
               } catch {}
-              x.id = x.id || random();
+              if (
+                !admin &&
+                x === queue[0] &&
+                x.id &&
+                /^[0-9a-f]{40}$/.test(x.id)
+              )
+                batch = x.id.slice(0, 10);
+              if (!/^[0-9a-f]{40}$/.test(x.id || "")) x.id = newId();
               const init = async () => {
                 try {
                   localStorage.setItem(key, x.id);
@@ -1572,7 +1450,7 @@
                     (b) => b.toString(16).padStart(2, "0"),
                   ).join("");
                   if (hash !== info.hashes[i]) {
-                    x.id = random();
+                    x.id = newId();
                     info = await init();
                     break;
                   }
@@ -1612,6 +1490,8 @@
         busy = false;
         drawQueue();
         if (admin && queue.every((x) => x.done)) await render();
+        if (!admin && queue.every((x) => x.done))
+          $("#queue").scrollIntoView({ block: "start" });
       }
     }
     window.onbeforeunload = (e) => {
@@ -1822,6 +1702,20 @@
             stop = true;
             b.disabled = true;
             b.textContent = "正在暂停…";
+            break;
+          case "receipt":
+            try {
+              await navigator.clipboard.writeText(receiptText());
+              toast("回执已复制");
+            } catch {
+              modal(
+                "长按复制回执",
+                '<textarea rows="5" readonly>' +
+                  esc(receiptText()) +
+                  "</textarea>",
+              );
+              $("dialog textarea").select();
+            }
             break;
           case "finish":
             clean();
