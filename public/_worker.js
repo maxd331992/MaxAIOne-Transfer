@@ -48,12 +48,28 @@ async function serve(req, env) {
       return Response.redirect(url.origin + "/admin", 302);
     return env.ASSETS.fetch(new Request(url.origin + "/", { method: "GET" }));
   }
-  const { DB, FILES, ADMIN_PASSWORD } = env;
-  requireValue(
-    DB && FILES && ADMIN_PASSWORD?.length >= 20,
-    "尚未配置 DB、FILES 或管理密码",
-    503,
-  );
+  // Only accept a single, correctly typed resource if the dashboard label has stray spaces.
+  function resource(name) {
+    if (env[name] != null) return env[name];
+    const matches = Object.keys(env).filter(k => k.trim() === name);
+    return matches.length === 1 ? env[matches[0]] : undefined;
+  }
+  const DB = resource("DB"), FILES = resource("FILES");
+  const { ADMIN_PASSWORD } = env;
+  const errors = [];
+  if (typeof DB?.prepare !== "function") errors.push("D1 绑定 DB 未生效");
+  if (typeof FILES?.put !== "function" || typeof FILES?.createMultipartUpload !== "function")
+    errors.push("R2 绑定 FILES 未生效");
+  if (typeof ADMIN_PASSWORD !== "string" || !ADMIN_PASSWORD)
+    errors.push("缺少管理密码 ADMIN_PASSWORD");
+  else if (ADMIN_PASSWORD.length < 20)
+    errors.push("ADMIN_PASSWORD 长度不足，至少需要 20 个字符");
+  if (errors.length) {
+    const detail = path === "/api/rooms" && method === "GET"
+      ? errors.join("；") + "。请检查 Cloudflare Pages 的 Production 配置，保存后重新部署。"
+      : "服务配置尚未完成，请联系管理员。";
+    return json({detail},503);
+  }
   const q = (sql, ...values) => DB.prepare(sql).bind(...values);
   const post = method === "POST",
     read = method === "GET";
