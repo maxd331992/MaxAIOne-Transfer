@@ -25,7 +25,7 @@ export default {
     }
     const reply = new Response(res.body, res);
     const h = reply.headers;
-    h.set("X-Transfer-Version", "1.2");
+    h.set("X-Transfer-Version", "1.3");
     h.set("Cache-Control", "private, no-store");
     h.set("X-Frame-Options", "DENY");
     h.set("X-Content-Type-Options", "nosniff");
@@ -63,8 +63,8 @@ async function serve(req, env) {
     errors.push("R2 绑定 FILES 未生效");
   if (typeof ADMIN_PASSWORD !== "string" || !ADMIN_PASSWORD)
     errors.push("缺少管理密码 ADMIN_PASSWORD");
-  else if (ADMIN_PASSWORD.length < 20)
-    errors.push("ADMIN_PASSWORD 长度不足，至少需要 20 个字符");
+  else if (Array.from(ADMIN_PASSWORD).length < 11)
+    errors.push("ADMIN_PASSWORD 长度不足，至少需要 11 个字符");
   if (errors.length) {
     const detail = path === "/api/rooms" && method === "GET"
       ? errors.join("；") + "。请检查 Cloudflare Pages 的 Production 配置，保存后重新部署。"
