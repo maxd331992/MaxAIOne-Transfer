@@ -25,6 +25,7 @@ export default {
     }
     const reply = new Response(res.body, res);
     const h = reply.headers;
+    h.set("X-Transfer-Version", "1.2");
     h.set("Cache-Control", "private, no-store");
     h.set("X-Frame-Options", "DENY");
     h.set("X-Content-Type-Options", "nosniff");
@@ -115,17 +116,33 @@ async function serve(req, env) {
   );
   const manager = () => requireValue(admin, "请登录管理后台", 401);
   if (post && path === "/api/login") {
-    requireValue(
-      typeof b.password === "string" &&
-        crypto.subtle.timingSafeEqual(
-          await crypto.subtle.digest("SHA-256", encode(b.password)),
-          await crypto.subtle.digest("SHA-256", encode(ADMIN_PASSWORD)),
-        ),
-      "密码错误",
-      401,
+    // Create on demand so existing D1 deployments need no manual migration.
+    await q(`CREATE TABLE IF NOT EXISTS login_limits (
+      client TEXT PRIMARY KEY, failures INTEGER NOT NULL, until_ts INTEGER NOT NULL
+    )`).run();
+    const client = await digest(encode(req.headers.get("CF-Connecting-IP") || "unknown"));
+    const blocked = until => json(
+      {detail: "连续输错 5 次，请在 " + Math.ceil((until-now)/60) + " 分钟后再试。"},
+      429, {"Retry-After": String(until-now)}
     );
+    const row = await q("SELECT until_ts FROM login_limits WHERE client=? AND failures>=5 AND until_ts>?",client,now).first();
+    if (row) return blocked(row.until_ts);
+    const correct = typeof b?.password === "string" && crypto.subtle.timingSafeEqual(
+      await crypto.subtle.digest("SHA-256", encode(b.password)),
+      await crypto.subtle.digest("SHA-256", encode(ADMIN_PASSWORD))
+    );
+    if (!correct) {
+      const attempt = await q(`INSERT INTO login_limits VALUES(?,1,?)
+        ON CONFLICT(client) DO UPDATE SET
+          failures=CASE WHEN until_ts<=? THEN 1 ELSE failures+1 END,
+          until_ts=CASE WHEN until_ts<=? OR failures=4 THEN excluded.until_ts ELSE until_ts END
+        RETURNING failures,until_ts`,client,now+900,now,now).first();
+      if (attempt.failures>=5) return blocked(attempt.until_ts);
+      return json({detail:"密码错误，请重新输入。"},401);
+    }
     const id = random();
     await DB.batch([
+      q("DELETE FROM login_limits WHERE client=? OR until_ts<=?",client,now),
       q("DELETE FROM sessions WHERE expiry<=?", now),
       q(
         "INSERT INTO sessions VALUES(?,?)",
