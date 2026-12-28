@@ -990,6 +990,22 @@
       busy = false,
       timer,
       epoch = 0;
+
+    const appBanner = () => {
+      try {
+        const ua = navigator.userAgent || "";
+        if (admin || !token) return "";
+        if (!/Android/i.test(ua)) return "";
+        if (/; wv\)/.test(ua)) return ""; // already inside the app
+        const intent =
+          "intent://upload.maxaione.com/#" + token +
+          "#Intent;scheme=https;package=com.maxaione.transfer.customer;S.browser_fallback_url=" +
+          encodeURIComponent("https://upload.maxaione.com/#" + token) + ";end";
+        return `<section class="panel appbanner"><div class="row"><div><h2>用 App 打开更方便 · Easier in the App</h2><p>装好后，点开 MaxAI One 发给你的链接就会直接打开 App，不用每次找链接。<br>Once installed, just tap the link MaxAI One sent you and it opens in the app.</p></div></div><div class="row"><a class="btn primary" href="${intent}">在 App 中打开 · Open in App</a><a class="btn secondary" href="/app.apk">下载 App · Get the App</a><button class="btn" onclick="this.closest('.appbanner').remove()">继续用网页版 · Continue on Web</button></div></section>`;
+      } catch (e) {
+        return "";
+      }
+    };
     const base = () => "/api/r/" + token;
     const valid = (x) => x.active && x.expiry > now();
     const supported =
@@ -1148,7 +1164,7 @@
  <div class="toolbar">${valid(r) ? btn("message", "WhatsApp 文案", "", "wa") : ""}${valid(r) ? btn("share", demo ? "查看顾客端" : "复制客户链接", "link", "secondary") : ""}${btn("extend", "设置有效期", "clock")}${valid(r) ? btn("revoke", "停用链接", "", "danger") : ""}${btn("refresh", "刷新")}</div></div>
  ${group("in")}${delivery}<div id="queue"></div>`;
         } else {
-          main.innerHTML = `${delivery}<section class="panel guest"><div class="drop"><span class="tag">${ic("folder")}<span class="ellipsis">${esc(r.name)}</span></span>
+          main.innerHTML = `${delivery}${appBanner()}<section class="panel guest"><div class="drop"><span class="tag">${ic("folder")}<span class="ellipsis">${esc(r.name)}</span></span>
  ${art}<h1>上传项目素材</h1><p>照片、视频、设计文件，均以原画质传输</p>
  ${btn("pick", "选择文件", "plus", "primary big")}
  <span class="limit"><span class="desktop">或将文件拖放到这里　·　</span>支持多选　·　单个文件最大 2 GB</span></div>
