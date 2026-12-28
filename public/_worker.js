@@ -254,7 +254,7 @@ async function serve(req, env) {
       typeof b.name === "string" &&
         b.name.length <= 180 &&
         !/[\/\\\x00-\x1f\u202a-\u202e]/.test(b.name) &&
-        /\.(jpg|jpeg|png|heic|heif|webp|gif|avif|tif|tiff|bmp|dng|cr2|nef|arw|raf|mov|mp4|m4v|webm|avi|mkv|mpg|mpeg|pdf|ai|psd|eps|svg|zip|doc|docx|ppt|pptx|txt|mp3|m4a|wav|aac)$/i.test(
+        /\.(jpg|jpeg|png|heic|heif|webp|gif|avif|tif|tiff|bmp|dng|cr2|nef|arw|raf|mov|mp4|m4v|webm|avi|mkv|mpg|mpeg|pdf|ai|psd|eps|svg|zip|doc|docx|ppt|pptx|txt|mp3|m4a|wav|aac|apk)$/i.test(
           b.name,
         ),
       "不支持该文件名或格式",

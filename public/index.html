@@ -993,7 +993,7 @@
     const base = () => "/api/r/" + token;
     const valid = (x) => x.active && x.expiry > now();
     const supported =
-      "jpg jpeg png heic heif webp gif avif tif tiff bmp dng cr2 nef arw raf mov mp4 m4v webm avi mkv mpg mpeg pdf ai psd eps svg zip doc docx ppt pptx txt mp3 m4a wav aac".split(
+      "jpg jpeg png heic heif webp gif avif tif tiff bmp dng cr2 nef arw raf mov mp4 m4v webm avi mkv mpg mpeg pdf ai psd eps svg zip doc docx ppt pptx txt mp3 m4a wav aac apk".split(
         " ",
       );
     picker.accept = supported.map((e) => "." + e).join(",");
