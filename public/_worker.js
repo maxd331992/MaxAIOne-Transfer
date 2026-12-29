@@ -207,6 +207,28 @@ async function serve(req, env) {
     404,
   );
   if (!id) {
+    if (method === "DELETE") {
+      manager();
+      requireValue(
+        !(room.active && room.expiry > now),
+        "项目仍在使用中，只能删除已失效项目",
+        400,
+      );
+      const files = (
+        await q("SELECT id,upload FROM files WHERE room=?", token).all()
+      ).results;
+      for (const f of files) {
+        const object = "transfer/" + token + "/" + f.id;
+        if (f.upload)
+          try {
+            await FILES.resumeMultipartUpload(object, f.upload).abort();
+          } catch {}
+        await FILES.delete(object);
+      }
+      await q("DELETE FROM files WHERE room=?", token).run();
+      await q("DELETE FROM rooms WHERE token=?", token).run();
+      return json({ ok: true });
+    }
     if (post) {
       manager();
       requireValue(typeof b.active === "boolean");
