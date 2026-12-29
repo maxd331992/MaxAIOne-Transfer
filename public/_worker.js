@@ -335,6 +335,9 @@ async function serve(req, env) {
       "Content-Type": type || "application/octet-stream",
       "Content-Disposition":
         (type ? "inline" : "attachment") +
+        '; filename="' +
+        f.name.replace(/[^\x20-\x7E]/g, "_").replaceAll('"', "'") +
+        '"' +
         "; filename*=UTF-8''" +
         encodeURIComponent(f.name).replaceAll("'", "%27"),
       "Accept-Ranges": "bytes",
