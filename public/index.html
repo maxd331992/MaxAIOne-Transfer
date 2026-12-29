@@ -407,6 +407,15 @@
       padding: 22px;
       text-align: left;
     }
+    .roomrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .roomrow .room {
+      flex: 1;
+      min-width: 0;
+    }
     .file,
     .room {
       padding: 14px 0;
@@ -1243,7 +1252,7 @@
         a
           .map(
             (x) =>
-              `<button class="room" data-act="room" data-id="${x.token}"><span class="badge">${ic("folder")}</span><div><b class="ellipsis">${esc(x.name)}</b><small>${date(x.expiry)} 到期<span class="compact"> · ${x.count} 项</span></small></div><div class="desktop">${x.count} 个文件<small>${size(x.bytes)}</small></div><span class="tag ${!valid(x) ? "grey" : x.delivered ? "green" : ""}">${!valid(x) ? "已失效" : x.pending ? "待续传" : x.delivered ? "已交付" : x.count ? "已收件" : "待上传"}</span>${ic("next")}</button>`,
+              `<div class="roomrow"><button class="room" data-act="room" data-id="${x.token}"><span class="badge">${ic("folder")}</span><div><b class="ellipsis">${esc(x.name)}</b><small>${date(x.expiry)} 到期<span class="compact"> · ${x.count} 项</span></small></div><div class="desktop">${x.count} 个文件<small>${size(x.bytes)}</small></div><span class="tag ${!valid(x) ? "grey" : x.delivered ? "green" : ""}">${!valid(x) ? "已失效" : x.pending ? "待续传" : x.delivered ? "已交付" : x.count ? "已收件" : "待上传"}</span>${ic("next")}</button>${!valid(x) ? btn("delroom", "删除", "trash", "danger", x.token) : ""}</div>`,
           )
           .join("") ||
         '<div class="empty">' +
@@ -1822,6 +1831,18 @@
           }
           case "zip":
             await zipFiles(id);
+            break;
+          case "delroom":
+            if (confirm("永久删除此项目及其全部文件？此操作无法撤销。")) {
+              if (demo) {
+                rooms = rooms.filter((x) => x.token !== id);
+              } else {
+                await api("/api/r/" + id, {}, "DELETE");
+                rooms = await api("/api/rooms");
+              }
+              filterRooms();
+              toast("项目已删除");
+            }
             break;
           case "delete":
             if (confirm("永久删除此文件及对应备注？此操作无法撤销。")) {
