@@ -765,6 +765,16 @@
         display: grid;
       }
     }
+    header .langbtn {
+      font: inherit;
+      font-weight: 700;
+      color: #165edb;
+      background: #fff;
+      border: 1px solid #cfdef8;
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
     @keyframes spin {
       to {
         transform: rotate(360deg);
@@ -1009,6 +1019,11 @@
       timer,
       epoch = 0;
 
+    let lang = "zh";
+    try {
+      lang = localStorage.getItem("mx-lang") === "en" ? "en" : "zh";
+    } catch (e) {}
+    const L = (zh, en) => (lang === "en" && !admin ? en : zh);
     const appBanner = () => {
       try {
         const ua = navigator.userAgent || "";
@@ -1019,7 +1034,7 @@
           "intent://upload.maxaione.com/#" + token +
           "#Intent;scheme=https;package=com.maxaione.transfer.customer;S.browser_fallback_url=" +
           encodeURIComponent("https://upload.maxaione.com/#" + token) + ";end";
-        return `<section class="panel appbanner"><div class="row"><div><h2>用 App 打开更方便 · Easier in the App</h2><p>装好后，点开 MaxAI One 发给你的链接就会直接打开 App，不用每次找链接。<br>Once installed, just tap the link MaxAI One sent you and it opens in the app.</p></div></div><div class="row"><a class="btn primary" href="${intent}">在 App 中打开 · Open in App</a><a class="btn secondary" href="/app.apk">下载 App · Get the App</a><button class="btn" onclick="this.closest('.appbanner').remove()">继续用网页版 · Continue on Web</button></div></section>`;
+        return `<section class="panel appbanner"><div class="row"><div><h2>${L("用 App 打开更方便", "Easier in the App")}</h2><p>${L("装好后，点开 MaxAI One 发给你的链接就会直接打开 App，不用每次找链接。", "Once installed, just tap the link MaxAI One sent you and it opens in the app.")}</p></div></div><div class="row"><a class="btn primary" href="${intent}">${L("在 App 中打开", "Open in App")}</a><a class="btn secondary" href="/app.apk">${L("下载 App", "Get the App")}</a><button class="btn" onclick="this.closest('.appbanner').remove()">${L("继续用网页版", "Continue on Web")}</button></div></section>`;
       } catch (e) {
         return "";
       }
@@ -1099,8 +1114,13 @@
     function nav() {
       $("#nav").innerHTML = demo
         ? `<div class="switch">${btn("guest", "顾客端", "", !admin ? "on" : "")}${btn("admin", "管理后台", "", admin ? "on" : "")}</div>`
-        : icon("refresh", "刷新", "refresh") +
+        : (admin
+            ? ""
+            : `<button data-act="lang" class="langbtn" aria-label="Language">${lang === "en" ? "中文" : "EN"}</button>`) +
+          icon("refresh", "刷新", "refresh") +
           (admin ? btn("logout", "退出登录") : "");
+      const hb = document.querySelector("footer [data-act='help']");
+      if (hb) hb.textContent = L("使用帮助", "Help");
     }
     // Each new batch shares a 40-bit display reference. The remaining 120 bits
     // are independent random values. The reference never grants access.
@@ -1112,7 +1132,7 @@
         ),
       ];
       const count = queue.filter((x) => x.done).length;
-      return [r.name, "已收到 " + count + " 个文件", ...codes].join(" · ");
+      return [r.name, L("已收到 " + count + " 个文件", count + (count === 1 ? " file" : " files") + " received"), ...codes].join(" · ");
     }
     async function openRoom() {
       const path = base() + (admin ? "" : "?guest=1");
@@ -1131,7 +1151,7 @@
       note = "";
     }
     function move(a, l, t = token) {
-      if (busy) return toast("请先暂停上传");
+      if (busy) return toast(L("请先暂停上传", "Please pause the upload first"));
       if (
         queue.some((q) => !q.done) &&
         !confirm("离开将清空待传列表，是否继续？")
@@ -1165,14 +1185,14 @@
           return;
         }
         if (!token || !/^[a-zA-Z0-9_-]{20,64}$/.test(token))
-          throw Error("请使用 MaxAI One 发给你的完整专属链接。");
+          throw Error(L("请使用 MaxAI One 发给你的完整专属链接。", "Please use the full link MaxAI One sent you."));
         const data = demo
           ? samples.find((x) => x.token === token)
           : await openRoom();
         if (version !== epoch) return;
         r = data;
         if (!admin && !valid(r))
-          throw Error("链接已失效，请联系 MaxAI One 获取新链接。");
+          throw Error(L("链接已失效，请联系 MaxAI One 获取新链接。", "This link has expired. Please ask MaxAI One for a new link."));
         const delivery = group("out");
         if (admin) {
           main.innerHTML =
@@ -1182,11 +1202,11 @@
  ${group("in")}${delivery}<div id="queue"></div>`;
         } else {
           main.innerHTML = `${delivery}${appBanner()}<section class="panel guest"><div class="drop"><span class="tag">${ic("folder")}<span class="ellipsis">${esc(r.name)}</span></span>
- ${art}<h1>上传项目素材</h1><p>照片、视频、设计文件，均以原画质传输</p>
- ${btn("pick", "选择文件", "plus", "primary big")}
- <span class="limit"><span class="desktop">或将文件拖放到这里　·　</span>支持多选　·　单个文件最大 2 GB</span></div>
- <div class="row slim">${btn("note", note ? "编辑制作要求" : "添加制作要求", "note")}<small class="flex">${ic("clock")}${date(r.expiry)} 到期</small></div></section>
- <div id="queue"></div><small class="privacy flex">${ic("shield")}仅 MaxAI One 团队可查看你提交的原始素材</small>`;
+ ${art}<h1>${L("上传项目素材", "Upload your files")}</h1><p>${L("照片、视频、设计文件，均以原画质传输", "Photos, videos and design files, in original quality")}</p>
+ ${btn("pick", L("选择文件", "Choose files"), "plus", "primary big")}
+ <span class="limit"><span class="desktop">${L("或将文件拖放到这里　·　", "or drop files here · ")}</span>${L("支持多选　·　单个文件最大 2 GB", "Multiple files OK · Max 2 GB each")}</span></div>
+ <div class="row slim">${btn("note", note ? L("编辑制作要求", "Edit note") : L("添加制作要求", "Add a note"), "note")}<small class="flex">${ic("clock")}${L(date(r.expiry) + " 到期", "Expires " + date(r.expiry))}</small></div></section>
+ <div id="queue"></div><small class="privacy flex">${ic("shield")}${L("仅 MaxAI One 团队可查看你提交的原始素材", "Only the MaxAI One team can see the original files you send")}</small>`;
         }
         drawQueue();
       } catch (e) {
@@ -1210,10 +1230,10 @@
           return;
         }
         main.innerHTML =
-          '<div class="panel"><h2>无法打开项目</h2><p>' +
+          '<div class="panel"><h2>' + L("无法打开项目", "Can't open this project") + '</h2><p>' +
           esc(e.message) +
           "</p>" +
-          btn("refresh", "重新加载", "", "secondary") +
+          btn("refresh", L("重新加载", "Reload"), "", "secondary") +
           "</div>";
       }
     }
@@ -1274,15 +1294,15 @@
         all = r.files.filter((f) => f.kind === kind),
         ready = all.filter((f) => f.done);
       if (!admin && !ready.length) return "";
-      return `<section class="panel block"><div class="row"><h3>${out ? "成品交付" : "收到的素材"} · ${ready.length}</h3>${out && admin ? btn("pick", "上传成品", "upload", "secondary") : ""}</div>
+      return `<section class="panel block"><div class="row"><h3>${out ? L("成品交付", "Delivered files") : "收到的素材"} · ${ready.length}</h3>${out && admin ? btn("pick", "上传成品", "upload", "secondary") : ""}</div>
  ${
    all
      .map((f) => {
        let url = demo ? f.url : base() + "/" + f.id + "/file",
          preview = /\.(png|jpe?g|webp|gif|webm|mp4)$/i.test(f.name);
        return `<div class="row file"><span class="thumb">${f.done && /\.(png|jpe?g|webp|gif)$/i.test(f.name) ? '<img alt="" loading="lazy" src="' + url + '#THUMB">' : ic("file")}</span>
- <div><b class="ellipsis" title="${esc(f.name)}">${esc(f.name)}</b><small>${size(f.size)} · ${f.done ? date(f.created) : "等待续传"}</small>${admin && !out && f.done ? '<small style="color:#175bc4;font-weight:600">回执 ' + receiptCode(f.id) + "</small>" : ""}${f.note ? "<p>" + esc(f.note) + "</p>" : ""}</div>
- ${f.done ? (preview ? icon("preview", "预览", "eye", f.id) : "") + '<a aria-label="下载" title="下载" href="' + url + '" download="' + esc(f.name) + '">' + ic("down") + "</a>" : ""}
+ <div><b class="ellipsis" title="${esc(f.name)}">${esc(f.name)}</b><small>${size(f.size)} · ${f.done ? date(f.created) : L("等待续传", "Waiting to resume")}</small>${admin && !out && f.done ? '<small style="color:#175bc4;font-weight:600">回执 ' + receiptCode(f.id) + "</small>" : ""}${f.note ? "<p>" + esc(f.note) + "</p>" : ""}</div>
+ ${f.done ? (preview ? icon("preview", "预览", "eye", f.id) : "") + '<a aria-label="' + L("下载", "Download") + '" title="' + L("下载", "Download") + '" href="' + url + '" download="' + esc(f.name) + '">' + ic("down") + "</a>" : ""}
  ${admin ? icon("delete", "删除", "trash", f.id) : ""}</div>`.replace(
          "#THUMB",
          demo ? "" : "?preview=1",
@@ -1295,7 +1315,7 @@
        : "顾客上传的文件会显示在这里。") +
      "</div>"
  }
- ${ready.length ? btn("zip", "打包下载", "down", "secondary", kind) : ""}</section>`;
+ ${ready.length ? btn("zip", L("打包下载", "Download all (.zip)"), "down", "secondary", kind) : ""}</section>`;
     }
     function drawQueue() {
       if (!$("#queue")) return;
@@ -1305,28 +1325,28 @@
         sent = queue.reduce((n, x) => n + x.pos, 0);
       $("#queue").innerHTML = !queue.length
         ? ""
-        : `<div class="panel block"><div class="row"><h3>${finished ? (admin ? "成品已交付" : "素材已提交") : "上传列表"} · ${done}/${queue.length}</h3>${!busy && !finished ? btn("pick", "继续添加", "plus") : ""}</div>
- ${finished && !admin && !demo ? '<div role="status" style="margin:14px 0;padding:14px;border-radius:14px;background:#edf5ff"><b>上传回执</b><p class="wrap" style="margin:6px 0;color:#214b88">' + esc(receiptText()) + "</p>" + btn("receipt", "复制回执", "link", "secondary") + "</div>" : ""}
- <div class="summary"><div class="row"><small>${size(sent)} / ${size(total)}</small><strong>${finished ? 100 : Math.min(99, Math.floor((100 * sent) / total))}%</strong></div><progress value="${sent}" max="${total}" aria-label="总上传进度"></progress><small>${finished ? "本批次已完成" : busy ? "请保持页面打开" : "可点击图片缩略图放大检查"}</small></div>
+        : `<div class="panel block"><div class="row"><h3>${finished ? (admin ? "成品已交付" : L("素材已提交", "Files sent")) : L("上传列表", "Upload list")} · ${done}/${queue.length}</h3>${!busy && !finished ? btn("pick", L("继续添加", "Add more"), "plus") : ""}</div>
+ ${finished && !admin && !demo ? '<div role="status" style="margin:14px 0;padding:14px;border-radius:14px;background:#edf5ff"><b>${L("上传回执", "Upload receipt")}</b><p class="wrap" style="margin:6px 0;color:#214b88">' + esc(receiptText()) + "</p>" + btn("receipt", L("复制回执", "Copy receipt"), "link", "secondary") + "</div>" : ""}
+ <div class="summary"><div class="row"><small>${size(sent)} / ${size(total)}</small><strong>${finished ? 100 : Math.min(99, Math.floor((100 * sent) / total))}%</strong></div><progress value="${sent}" max="${total}" aria-label="总上传进度"></progress><small>${finished ? L("本批次已完成", "This batch is done") : busy ? L("请保持页面打开", "Please keep this page open") : L("可点击图片缩略图放大检查", "Tap a thumbnail to check it")}</small></div>
  <div class="queuefiles">${queue
    .map(
      (
        x,
        i,
-     ) => `<div class="row file">${/\.(png|jpe?g|gif|webp)$/i.test(x.file.name) ? '<button class="thumb" aria-label="放大检查" data-act="zoom" data-id="' + i + '"><img src="' + x.url + '" alt=""></button>' : '<span class="thumb">' + ic("file") + "</span>"}
- <div><b class="ellipsis">${esc(x.file.name)}</b><small class="${x.error ? "error" : ""}">${size(x.file.size)} · ${esc(x.error || x.status)}</small>${x.done ? "" : '<progress max="' + x.file.size + '" value="' + x.pos + '"></progress>'}</div>${x.done ? ic("check") : busy ? "" : icon("remove", "移除", "x", i)}</div>`,
+     ) => `<div class="row file">${/\.(png|jpe?g|gif|webp)$/i.test(x.file.name) ? '<button class="thumb" aria-label="' + L("放大检查", "Tap to enlarge") + '" data-act="zoom" data-id="' + i + '"><img src="' + x.url + '" alt=""></button>' : '<span class="thumb">' + ic("file") + "</span>"}
+ <div><b class="ellipsis">${esc(x.file.name)}</b><small class="${x.error ? "error" : ""}">${size(x.file.size)} · ${esc(x.error || x.status)}</small>${x.done ? "" : '<progress max="' + x.file.size + '" value="' + x.pos + '"></progress>'}</div>${x.done ? ic("check") : busy ? "" : icon("remove", L("移除", "Remove"), "x", i)}</div>`,
    )
    .join("")}</div>
  ${note ? '<p class="wrap">' + esc(note) + "</p>" : ""}
- ${finished ? "<p>" + (demo ? "本地演示完成。切换视图可查看结果，刷新即清空。" : admin ? "成品已在客户链接中开放下载。" : "需要跟进时，请把回执发给 MaxAI One。") + "</p>" : ""}
- <div class="line">${finished ? btn("finish", "完成", "check", "secondary") : busy ? btn("pause", "暂停上传", "pause", "secondary") : btn("send", queue.some((q) => q.pos || q.error) ? "继续上传" : admin ? "确认交付" : "开始上传", "upload", "primary")}</div></div>`;
+ ${finished ? "<p>" + (demo ? "本地演示完成。切换视图可查看结果，刷新即清空。" : admin ? "成品已在客户链接中开放下载。" : L("需要跟进时，请把回执发给 MaxAI One。", "If you need to follow up, send the receipt to MaxAI One.")) + "</p>" : ""}
+ <div class="line">${finished ? btn("finish", L("完成", "Done"), "check", "secondary") : busy ? btn("pause", L("暂停上传", "Pause"), "pause", "secondary") : btn("send", queue.some((q) => q.pos || q.error) ? L("继续上传", "Resume upload") : admin ? "确认交付" : L("开始上传", "Start upload"), "upload", "primary")}</div></div>`;
     }
     function add(files) {
       if (busy || list || !$("#queue") || dlg.open) return;
       if (queue.length && queue.every((x) => x.done)) {
         clean();
         if (!admin && $(".slim button"))
-          $(".slim button").innerHTML = ic("note") + "添加制作要求";
+          $(".slim button").innerHTML = ic("note") + L("添加制作要求", "Add a note");
       }
       let errors = [];
       let skipped = 0;
@@ -1355,7 +1375,7 @@
           file,
           url: URL.createObjectURL(file),
           pos: 0,
-          status: "待上传",
+          status: L("待上传", "Waiting"),
           done: false,
         });
       }
@@ -1363,12 +1383,12 @@
       $("#queue").scrollIntoView({ block: "nearest" });
       if (skipped)
         toast(
-          "已跳过 " + skipped + " 个同名、同大小、同修改时间的文件，可分批提交",
+          L("已跳过 " + skipped + " 个同名、同大小、同修改时间的文件，可分批提交", "Skipped " + skipped + " file(s) with the same name, size and time - send them in another batch"),
         );
       if (errors.length)
         modal(
-          "部分文件未加入",
-          '<p>请检查格式、文件名长度或大小（非空且不超过 2 GB）。</p><p class="wrap">' +
+          L("部分文件未加入", "Some files were not added"),
+          '<p>' + L("请检查格式、文件名长度或大小（非空且不超过 2 GB）。", "Check the format, name length or size (not empty, up to 2 GB).") + '</p><p class="wrap">' +
             esc(errors.join("\n")) +
             "</p>",
         );
@@ -1419,7 +1439,7 @@
               f.lastModified,
             ]);
           x.error = "";
-          x.status = "准备上传";
+          x.status = L("准备上传", "Preparing");
           drawQueue();
           try {
             if (demo) {
@@ -1473,7 +1493,7 @@
               };
               let info = await init();
               if (info.offset && !info.done) {
-                x.status = "核对已传内容";
+                x.status = L("核对已传内容", "Checking uploaded parts");
                 drawQueue();
                 for (let i = 0; i < info.hashes.length && !stop; i++) {
                   let bytes = await f
@@ -1496,7 +1516,7 @@
               while (!info.done && !stop) {
                 x.status =
                   x.pos === f.size
-                    ? "正在保存"
+                    ? L("正在保存", "Saving")
                     : Math.floor((100 * x.pos) / f.size) + "%";
                 drawQueue();
                 info = await api(
@@ -1506,14 +1526,14 @@
                 x.pos = info.offset;
               }
               if (!info.done) {
-                x.status = "已暂停";
+                x.status = L("已暂停", "Paused");
                 break;
               }
               try {
                 localStorage.removeItem(key);
               } catch {}
             }
-            x.status = demo ? "已完成演示" : "上传成功";
+            x.status = demo ? "已完成演示" : L("上传成功", "Uploaded");
             x.done = true;
             x.pos = f.size;
             drawQueue();
@@ -1543,7 +1563,7 @@
     async function zipFiles(kind) {
       const files = r.files.filter((x) => x.kind === kind && x.done);
       if (files.reduce((a, x) => a + x.size, 0) > 100 * 1024 * 1024)
-        return toast("浏览器打包上限 100 MB，请逐个下载");
+        return toast(L("浏览器打包上限 100 MB，请逐个下载", "Browser zip limit is 100 MB - please download files one by one"));
       const blocks = [],
         directory = [];
       let pos = 0;
@@ -1600,8 +1620,10 @@
     }
     function help() {
       modal(
-        "使用帮助",
-        `<p>${demo ? "这是本地演示，文件只在当前页面中使用。刷新或关闭即清空。可以切换到管理后台体验收件和交付。\n\n" : ""}选择文件，可添加制作要求，再点「开始上传」。请保持页面打开。正式版如遇中断，请在原浏览器用同一链接重新选择原文件，系统会核对并续传已保存的分块。</p><p>支持 JPG、PNG、HEIC、RAW 相机格式（部分）、MP4、MOV、PDF、AI、PSD、ZIP 等。每项目最多 500 个文件，全站合计 8 GiB，含未完成上传。</p><p>请妥善保管链接。持有有效链接的人均可上传文件和下载成品。到期仅关闭顾客访问，保留的文件由管理员删除。</p>`,
+        L("使用帮助", "Help"),
+        demo || lang === "zh"
+          ? `<p>${demo ? "这是本地演示，文件只在当前页面中使用。刷新或关闭即清空。可以切换到管理后台体验收件和交付。\n\n" : ""}选择文件，可添加制作要求，再点「开始上传」。请保持页面打开。正式版如遇中断，请在原浏览器用同一链接重新选择原文件，系统会核对并续传已保存的分块。</p><p>支持 JPG、PNG、HEIC、RAW 相机格式（部分）、MP4、MOV、PDF、AI、PSD、ZIP 等。每项目最多 500 个文件，全站合计 8 GiB，含未完成上传。</p><p>请妥善保管链接。持有有效链接的人均可上传文件和下载成品。到期仅关闭顾客访问，保留的文件由管理员删除。</p>`
+          : `<p>Choose your files, add a note if you like, then tap Start upload. Please keep the page open. If an upload stops, open the same link in the same browser and choose the same files again - the system checks and resumes from what was saved.</p><p>JPG, PNG, HEIC, some RAW camera formats, MP4, MOV, PDF, AI, PSD and ZIP are supported. Up to 500 files per project; the whole site holds 8 GiB including unfinished uploads.</p><p>Keep your link safe. Anyone with a valid link can upload files and download finished work. When the link expires, customer access closes; kept files are deleted by the admin.</p>`,
       );
     }
     document.addEventListener("click", async (e) => {
@@ -1610,7 +1632,7 @@
       let { act, id } = b.dataset;
       try {
         if (busy && !["pause", "help", "close"].includes(act))
-          return toast("请先暂停上传");
+          return toast(L("请先暂停上传", "Please pause the upload first"));
         switch (act) {
           case "close":
             dlg.close();
@@ -1627,6 +1649,13 @@
             break;
           case "room":
             move(true, false, id);
+            break;
+          case "lang":
+            lang = lang === "en" ? "zh" : "en";
+            try {
+              localStorage.setItem("mx-lang", lang);
+            } catch (e) {}
+            render();
             break;
           case "refresh": {
             let root = document.documentElement;
@@ -1725,11 +1754,11 @@
             break;
           case "note":
             form(
-              "制作要求",
-              '<label>随下一批文件一起提交<textarea maxlength="1000" rows="5" name="note" placeholder="例如：请保留产品原色，制作一版适合 Instagram 的方图。">' +
+              L("制作要求", "Your note"),
+              '<label>' + L("随下一批文件一起提交", "Sent together with your next batch of files") + '<textarea maxlength="1000" rows="5" name="note" placeholder="' + L("例如：请保留产品原色，制作一版适合 Instagram 的方图。", "e.g. Please keep the product's true colours and make a square version for Instagram.") + '">' +
                 esc(note) +
                 "</textarea></label>",
-              "保存要求",
+              L("保存要求", "Save note"),
               (fd) => {
                 note = fd.get("note").trim();
                 dlg.close();
@@ -1748,7 +1777,7 @@
           case "receipt":
             try {
               await navigator.clipboard.writeText(receiptText());
-              toast("回执已复制");
+              toast(L("回执已复制", "Receipt copied"));
             } catch {
               modal(
                 "长按复制回执",
