@@ -933,6 +933,7 @@
       link: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
       eye: "M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
       check: "M4 12l5 5L20 6",
+      refresh: "M23 4v6h-6M20.49 15a9 9 0 1 1-2.12-9.36L23 10",
       pause: "M8 5v14M16 5v14",
       play: "M6 4l13 8-13 8Z",
     };
@@ -1090,9 +1091,8 @@
     function nav() {
       $("#nav").innerHTML = demo
         ? `<div class="switch">${btn("guest", "顾客端", "", !admin ? "on" : "")}${btn("admin", "管理后台", "", admin ? "on" : "")}</div>`
-        : admin
-          ? btn("logout", "退出登录")
-          : "";
+        : icon("refresh", "刷新", "refresh") +
+          (admin ? btn("logout", "退出登录") : "");
     }
     // Each new batch shares a 40-bit display reference. The remaining 120 bits
     // are independent random values. The reference never grants access.
