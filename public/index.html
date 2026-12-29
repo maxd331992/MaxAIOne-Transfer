@@ -765,6 +765,14 @@
         display: grid;
       }
     }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    html.refreshing #nav [data-act="refresh"] svg.ic {
+      animation: spin 0.7s linear;
+    }
   </style>
   <div id="sky" aria-hidden="true"></div>
   <header>
@@ -1620,9 +1628,15 @@
           case "room":
             move(true, false, id);
             break;
-          case "refresh":
+          case "refresh": {
+            let root = document.documentElement;
+            root.classList.remove("refreshing");
+            void root.offsetWidth;
+            root.classList.add("refreshing");
+            setTimeout(() => root.classList.remove("refreshing"), 750);
             render();
             break;
+          }
           case "logout":
             await api("/api/logout", {});
             location.reload();
