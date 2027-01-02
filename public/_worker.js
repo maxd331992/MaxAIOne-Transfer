@@ -43,7 +43,7 @@ async function serve(req, env) {
     method = req.method,
     now = Math.floor(Date.now() / 1000);
   if (!path.startsWith("/api/")) {
-    if (["/favicon.svg", "/favicon-32.png", "/apple-touch-icon.png", "/app.apk"].includes(path))
+    if (["/favicon.svg", "/favicon-32.png", "/apple-touch-icon.png", "/app.apk", "/logo.webp"].includes(path))
       return env.ASSETS.fetch(req);
     if (!["/", "/admin", "/admin/"].includes(path))
       return new Response("Not found", { status: 404 });
